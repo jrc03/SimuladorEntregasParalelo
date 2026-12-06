@@ -99,8 +99,12 @@ public static class Simulador
 
         return new ResultadoSimulacion(cantidad, suma, min, max, hasta30, mas45);
     }
+
+    // Procesa entregas independientes en paralelo y combina sus estadísticas al final.
     public static ResultadoSimulacion SimularParalelo(byte[] aleatorios)
     {
+        int cantidad = aleatorios.Length / 3;
+
         long suma = 0;
         int min = int.MaxValue;
         int max = int.MinValue;
@@ -109,6 +113,36 @@ public static class Simulador
 
         object candado = new object();
 
-        throw new NotImplementedException();
+        Parallel.For(0, cantidad,
+            // Cada trabajador empieza con su propio acumulador.
+            () => new AcumuladorLocal { Min = int.MaxValue, Max = int.MinValue },
+            (i, estado, local) =>
+            {
+                // i identifica una entrega completa. Sus tres tramos empiezan en i * 3.
+                int tiempo = CalcularTiempoEntrega(aleatorios, i);
+                local.Suma += tiempo;
+                local.Min = Math.Min(local.Min, tiempo);
+                local.Max = Math.Max(local.Max, tiempo);
+
+                if (tiempo > LimiteTardioSegundos) local.MasDe45++;
+                if (tiempo <= LimiteRapidoSegundos) local.Hasta30++;
+
+                // El bucle conserva este resumen para la siguiente vuelta del trabajador.
+                return local;
+            },
+            local =>
+            {
+                // Cada acumulador entra una vez al lock para actualizar los totales compartidos.
+                lock (candado)
+                {
+                    suma += local.Suma;
+                    min = Math.Min(min, local.Min);
+                    max = Math.Max(max, local.Max);
+                    hasta30 += local.Hasta30;
+                    mas45 += local.MasDe45;
+                }
+            });
+
+        return new ResultadoSimulacion(cantidad, suma, min, max, hasta30, mas45);
     }
 }
