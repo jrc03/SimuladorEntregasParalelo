@@ -15,6 +15,8 @@ public static class Simulador
     public const int LimiteRapidoSegundos = 1800;
     public const int LimiteTardioSegundos = 2700;
 
+    // Genera tres valores de tráfico consecutivos por entrega, uno por tramo.
+    // Usar la misma semilla permite reproducir la secuencia.
     public static byte[] GenerarEscenarios(int cantidadEntregas, int semilla = 42)
     {
         var random = new Random(semilla);
@@ -28,6 +30,8 @@ public static class Simulador
         return aleatorios;
     }
 
+    // El tráfico de este tramo determina si su tiempo base en segundos
+    // se mantiene, aumenta un 50 % o se duplica.
     public static int CalcularTiempoTramo(int baseSegundos, byte aleatorio)
     {
         if (aleatorio < 60)
@@ -43,6 +47,8 @@ public static class Simulador
         return baseSegundos * 2;
     }
 
+    // La entrega i empieza en indice = i * 3. Sus valores de tráfico están en indice, indice + 1 e indice + 2.
+    // Calcula los segundos de cada tramo y suma los tres tiempos para obtener la duración de la entrega.
     public static int CalcularTiempoEntrega(byte[] aleatorios, int i)
     {
         int indice = i * 3;
@@ -52,6 +58,8 @@ public static class Simulador
              + CalcularTiempoTramo(Tramo3Segundos, aleatorios[indice + 2]);
     }
 
+    // Cada vuelta calcula una entrega completa y usa su duración para actualizar
+    // la suma, el mínimo, el máximo y los conteos de entregas según los límites de tiempo.
     public static ResultadoSimulacion SimularSecuencial(byte[] aleatorios)
     {
         int cantidad = aleatorios.Length / 3;
