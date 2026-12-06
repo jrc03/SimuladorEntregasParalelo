@@ -7,6 +7,7 @@
     int EntregasMasDe45Min
 );
 
+
 public static class Simulador
 {
     public const int Tramo1Segundos = 480;
@@ -14,6 +15,14 @@ public static class Simulador
     public const int Tramo3Segundos = 300;
     public const int LimiteRapidoSegundos = 1800;
     public const int LimiteTardioSegundos = 2700;
+    public struct AcumuladorLocal
+    {
+        public long Suma;
+        public int Min;
+        public int Max;
+        public int Hasta30;
+        public int MasDe45;
+    }
 
     // Genera tres valores de tráfico consecutivos por entrega, uno por tramo.
     // Usar la misma semilla permite reproducir la secuencia.
@@ -89,5 +98,17 @@ public static class Simulador
         }
 
         return new ResultadoSimulacion(cantidad, suma, min, max, hasta30, mas45);
+    }
+    public static ResultadoSimulacion SimularParalelo(byte[] aleatorios)
+    {
+        long suma = 0;
+        int min = int.MaxValue;
+        int max = int.MinValue;
+        int hasta30 = 0;
+        int mas45 = 0;
+
+        object candado = new object();
+
+        throw new NotImplementedException();
     }
 }
