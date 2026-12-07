@@ -19,3 +19,27 @@ foreach (int n in tamanos)
     double[] tiemposPar = new double[5];
     ResultadoSimulacion resSec = default;
     ResultadoSimulacion resPar = default;
+
+  for (int k = 0; k < 5; k++)
+    {
+        Stopwatch sw = Stopwatch.StartNew();
+        resSec = Simulador.SimularSecuencial(datos);
+        sw.Stop();
+        tiemposSec[k] = sw.Elapsed.TotalMilliseconds;
+
+        sw = Stopwatch.StartNew();
+        resPar = Simulador.SimularParalelo(datos);
+        sw.Stop();
+        tiemposPar[k] = sw.Elapsed.TotalMilliseconds;
+    }
+
+    // Mediana: se ordenan los 5 tiempos y se toma el del medio
+    Array.Sort(tiemposSec);
+    Array.Sort(tiemposPar);
+    double medianaSec = tiemposSec[2];
+    double medianaPar = tiemposPar[2];
+    double speedup = medianaSec / medianaPar;
+
+    Console.WriteLine($"Mediana secuencial: {medianaSec:F2} ms");
+    Console.WriteLine($"Mediana paralela:   {medianaPar:F2} ms");
+    Console.WriteLine($"Speedup: {speedup:F2}x");
