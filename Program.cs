@@ -33,7 +33,6 @@ foreach (int n in tamanos)
         tiemposPar[k] = sw.Elapsed.TotalMilliseconds;
     }
 
-    // Mediana: se ordenan los 5 tiempos y se toma el del medio
     Array.Sort(tiemposSec);
     Array.Sort(tiemposPar);
     double medianaSec = tiemposSec[2];
@@ -43,3 +42,15 @@ foreach (int n in tamanos)
     Console.WriteLine($"Mediana secuencial: {medianaSec:F2} ms");
     Console.WriteLine($"Mediana paralela:   {medianaPar:F2} ms");
     Console.WriteLine($"Speedup: {speedup:F2}x");
+
+    bool coinciden = resSec == resPar;
+    Console.WriteLine("Validación: " + (coinciden ? "Coinciden" : "NO coinciden"));
+
+    double promedioMin = (double)resSec.SumaSegundos / resSec.CantidadEntregas / 60.0;
+    double pct30 = 100.0 * resSec.EntregasHasta30Min / resSec.CantidadEntregas;
+    double pct45 = 100.0 * resSec.EntregasMasDe45Min / resSec.CantidadEntregas;
+
+    Console.WriteLine($"Promedio: {promedioMin:F2} min");
+    Console.WriteLine($"Hasta 30 min: {pct30:F2}%");
+    Console.WriteLine($"Más de 45 min: {pct45:F2}%");
+}
