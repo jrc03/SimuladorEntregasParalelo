@@ -48,7 +48,7 @@ public static class Simulador
             return baseSegundos;
         }
 
-        if (aleatorio <= 90)
+        if (aleatorio < 90)
         {
             return baseSegundos * 3 / 2;
         }
@@ -86,7 +86,7 @@ public static class Simulador
             min = Math.Min(min, tiempo);
             max = Math.Max(max, tiempo);
 
-            if (tiempo < LimiteRapidoSegundos)
+            if (tiempo <= LimiteRapidoSegundos)
             {
                 hasta30++;
             }
