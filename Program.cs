@@ -25,19 +25,25 @@ foreach (int n in tamanos)
     Console.WriteLine();
     Console.WriteLine($"=== {n:N0} simulaciones ===");
 
-    byte[] datos = Simulador.GenerarEscenarios(n);
-
+    byte[] datos = Simulador.GenerarEscenarios(n); // Generar los escenarios a partir de la semilla
+    
     // Calentamiento
     Simulador.SimularSecuencial(datos);
     Simulador.SimularParalelo(datos);
 
+
+    // Se declaran los arrays para almacenar 5 mediciones y sacar la mediana
     double[] tiemposSec = new double[5];
     double[] tiemposPar = new double[5];
+
+    // Se declaran las variables de tipo ResultadoSimulacion para almacenar los resultados de las simulaciones
     ResultadoSimulacion resSec = default;
     ResultadoSimulacion resPar = default;
     ResultadoSimulacion esperado = default;
     bool coinciden = true;
 
+
+    // Itera 5 veces la ejecucion de las simulaciones secuencial y paralela y guarda sus mediciones de StopWatch y compara las mediciones
     for (int k = 0; k < 5; k++)
     {
         sw.Restart();

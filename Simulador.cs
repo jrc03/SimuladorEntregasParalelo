@@ -1,4 +1,6 @@
-﻿public readonly record struct ResultadoSimulacion(
+﻿
+// Estructura de datos para luego comparar entre version secuencial y paralela
+public readonly record struct ResultadoSimulacion(
     int CantidadEntregas,
     long SumaSegundos,
     int MinSegundos,
@@ -10,11 +12,17 @@
 
 public static class Simulador
 {
+    // Define el tiempo base de los 3 tramos.
+
     public const int Tramo1Segundos = 480;
     public const int Tramo2Segundos = 720;
     public const int Tramo3Segundos = 300;
+
+    // Define las escalas de tiempo de cuando se considera entrega rapida y entrega tardia
     public const int LimiteRapidoSegundos = 1800;
     public const int LimiteTardioSegundos = 2700;
+    
+    // Define las variables que son acumuladores para iterar en los bucles.
     public struct AcumuladorLocal
     {
         public long Suma;
@@ -23,6 +31,7 @@ public static class Simulador
         public int Hasta30;
         public int MasDe45;
     }
+
 
     // Genera tres valores de tráfico consecutivos por entrega, uno por tramo.
     // Usar la misma semilla permite reproducir la secuencia.
@@ -39,8 +48,8 @@ public static class Simulador
         return aleatorios;
     }
 
-    // El tráfico de este tramo determina si su tiempo base en segundos
-    // se mantiene, aumenta un 50 % o se duplica.
+    
+    // La funcion recibe el tiempo base de cada tramo y su numero aleatorio y calcula el "congestionamiento" de cada tramo
     public static int CalcularTiempoTramo(int baseSegundos, byte aleatorio)
     {
         if (aleatorio < 60)
@@ -56,33 +65,36 @@ public static class Simulador
         return baseSegundos * 2;
     }
 
-    // La entrega i empieza en indice = i * 3. Sus valores de tráfico están en indice, indice + 1 e indice + 2.
-    // Calcula los segundos de cada tramo y suma los tres tiempos para obtener la duración de la entrega.
+
+    // Esta funcion recibe el array completo de los numeros aleatorios y el numero de la entrega q se va a calcular
+    // indice calcula los numeros aleatorios que le corresponden a esa entrega para calcular el congestionamiento de cada tramo
+    // Al llamar la funcion, se le mandan el tiempo base y luego los numeros aleatorios q le corresponden a esa entrega.   
     public static int CalcularTiempoEntrega(byte[] aleatorios, int i)
     {
         int indice = i * 3;
 
-        return CalcularTiempoTramo(Tramo1Segundos, aleatorios[indice])
+        return CalcularTiempoTramo(Tramo1Segundos, aleatorios[indice]) 
              + CalcularTiempoTramo(Tramo2Segundos, aleatorios[indice + 1])
              + CalcularTiempoTramo(Tramo3Segundos, aleatorios[indice + 2]);
     }
 
-    // Cada vuelta calcula una entrega completa y usa su duración para actualizar
-    // la suma, el mínimo, el máximo y los conteos de entregas según los límites de tiempo.
+    // Esta funcion recibe el array de numeros aleatorios y simula todas las entregas de manera secuencial.
     public static ResultadoSimulacion SimularSecuencial(byte[] aleatorios)
     {
-        int cantidad = aleatorios.Length / 3;
+        // Setteo de valores predeterminados
+        int cantidad = aleatorios.Length / 3; 
         long suma = 0;
-        int min = int.MaxValue;
-        int max = int.MinValue;
+        int min = int.MaxValue; // Al minimo se le pone el numero mayor de int posible para que se pueda actualizar al un numero menor en la ejecucion del bucle.
+        int max = int.MinValue; // Al minimo se le pone el numero menor de int posible para que se pueda actualizar al un numero mayor en la ejecucion del bucle.
         int hasta30 = 0;
         int mas45 = 0;
 
         for (int i = 0; i < cantidad; i++)
         {
-            int tiempo = CalcularTiempoEntrega(aleatorios, i);
+            int tiempo = CalcularTiempoEntrega(aleatorios, i); // Obtiene el total de segundos de una entrega.
 
-            suma += tiempo;
+            suma += tiempo; 
+
             min = Math.Min(min, tiempo);
             max = Math.Max(max, tiempo);
 
@@ -97,10 +109,10 @@ public static class Simulador
             }
         }
 
-        return new ResultadoSimulacion(cantidad, suma, min, max, hasta30, mas45);
+        return new ResultadoSimulacion(cantidad, suma, min, max, hasta30, mas45); // Retorna el record con los datos de todas las entregas de manera secuencial
     }
 
-    // Procesa entregas independientes en paralelo y combina sus estadísticas al final.
+    // Esta funcion recibe el array de numeros aleatorios y simula todas las entregas de manera paralela   .
     public static ResultadoSimulacion SimularParalelo(byte[] aleatorios)
     {
         int cantidad = aleatorios.Length / 3;
@@ -114,8 +126,8 @@ public static class Simulador
         object candado = new object();
 
         Parallel.For(0, cantidad,
-            // Cada trabajador empieza con su propio acumulador.
-            () => new AcumuladorLocal { Min = int.MaxValue, Max = int.MinValue },
+            // Cada hilo empieza con su propio acumulador
+            () =>  new AcumuladorLocal { Min = int.MaxValue, Max = int.MinValue },
             (i, estado, local) =>
             {
                 // i identifica una entrega completa. Sus tres tramos empiezan en i * 3.
