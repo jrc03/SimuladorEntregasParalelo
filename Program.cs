@@ -70,6 +70,9 @@ foreach (int n in tamanos)
     Console.WriteLine($"Hasta 30 min: {resSec.EntregasHasta30Min:N0} ({pct30:F2}%)");
     Console.WriteLine($"Más de 45 min: {resSec.EntregasMasDe45Min:N0} ({pct45:F2}%)");
     Console.WriteLine("Validación (5/5 corridas): " + (coinciden ? "Coinciden" : "NO coinciden"));
+    // los 5 tiempos ya estan ordenados de menor a mayor, el del medio es la mediana
+    Console.WriteLine("Tiempos secuenciales (ms): " + string.Join(" | ", tiemposSec.Select(t => t.ToString("F4"))));
+    Console.WriteLine("Tiempos paralelos (ms):    " + string.Join(" | ", tiemposPar.Select(t => t.ToString("F4"))));
     Console.WriteLine($"Mediana secuencial: {medianaSec:F4} ms");
     Console.WriteLine($"Mediana paralela:   {medianaPar:F4} ms");
     Console.WriteLine($"Speedup: {speedup:F2}x");

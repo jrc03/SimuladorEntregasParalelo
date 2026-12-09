@@ -9,9 +9,10 @@ Requiere el SDK de .NET 10. Ejecuta estos comandos desde la carpeta que contiene
 ```sh
 dotnet build -c Release
 dotnet run -c Release
+dotnet run -c Release -- --test
 ```
 
-La consola muestra el procesador y los núcleos lógicos. Después, para 10 000, 100 000 y 1 000 000 de entregas, imprime las medianas de tiempo, el *speedup*, la validación y las estadísticas de la simulación.
+El segundo comando muestra los núcleos lógicos. Después, para 10 000, 100 000 y 1 000 000 de entregas, imprime las estadísticas de la simulación, la validación, los cinco tiempos de cada versión, las medianas y el *speedup*. El tercero ejecuta las pruebas de correctitud de [Pruebas.cs](Pruebas.cs).
 
 ## Modelo y archivos
 
